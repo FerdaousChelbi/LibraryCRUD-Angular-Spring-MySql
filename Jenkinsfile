@@ -10,16 +10,35 @@ pipeline {
     stages {
         stage('Build Maven') {
             steps {
-                // Compile et génère target/*.jar (tests ignorés : ils ont besoin de MySQL)
-                sh 'mvn clean package -DskipTests'
+                // -B : mode batch (logs lisibles, sans les lignes "Progress")
+                sh 'mvn -B clean package -DskipTests'
             }
         }
 
         stage('Docker Build') {
             steps {
-                // Le "." = contexte de build : dossier contenant le Dockerfile et target/
                 sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ."
             }
+        }
+
+        stage('Docker Push') {
+            steps {
+                withCredentials([usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS')]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push ${IMAGE_NAME}:${IMAGE_TAG}
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker logout || true'
         }
     }
 }
