@@ -2,19 +2,26 @@ pipeline {
     agent any
 
     stages {
-        stage('Build Maven') {
+        stage('Git Clone') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/FerdaousChelbi/LibraryCRUD-Angular-Spring-MySql.git'
+            }
+        }
+
+        stage('Maven Build') {
             steps {
                 sh 'mvn -B clean package -DskipTests'
             }
         }
 
-        stage('Docker Build') {
+        stage('Building image') {
             steps {
                 sh 'docker compose build'
             }
         }
 
-        stage('Docker Push') {
+        stage('Deploy Image') {
             steps {
                 withCredentials([usernamePassword(
                         credentialsId: 'dockerhub-credentials',
@@ -29,7 +36,7 @@ pipeline {
             }
         }
 
-        stage('Deploy (Docker Compose)') {
+        stage('Docker Compose Up') {
             steps {
                 sh 'docker compose up -d'
                 sh 'docker compose ps'
