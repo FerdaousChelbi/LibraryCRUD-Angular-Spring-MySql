@@ -19,7 +19,7 @@ services:
       retries: 10
 
   backend:
-    image: ferdaouschelbi/librarycrud-backend:1.0.0
+    image: ferdaouschelbi/librarycrud-backend:1.0.1
     container_name: librarycrud-backend
     restart: on-failure
     depends_on:

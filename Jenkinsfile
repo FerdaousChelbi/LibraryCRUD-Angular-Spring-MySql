@@ -4,7 +4,7 @@ pipeline {
     environment {
         DOCKERHUB_USER = 'ferdaouschelbi'
         IMAGE_NAME     = "${DOCKERHUB_USER}/librarycrud-backend"
-        IMAGE_TAG      = '1.0.0'
+        IMAGE_TAG      = '1.0.1'
     }
 
     stages {
