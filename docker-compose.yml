@@ -2,12 +2,12 @@ name: librarycrud
 
 services:
   mysqldb:
-    image: mysql:8.0
+    build: ./mysql
+    image: ferdaouschelbi/librarycrud-mysql:1.0.0
     container_name: mysqldb
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: "123456"
-      MYSQL_DATABASE: librarydb
     ports:
       - "3306:3306"
     volumes:
@@ -17,9 +17,11 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+      start_period: 60s
 
   backend:
-    image: ferdaouschelbi/librarycrud-backend:1.0.1
+    build: .
+    image: ferdaouschelbi/librarycrud-backend:1.0.0
     container_name: librarycrud-backend
     restart: on-failure
     depends_on:
@@ -32,6 +34,16 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: "123456"
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+  frontend:
+    build: ./librarycrud-frontend
+    image: ferdaouschelbi/librarycrud-frontend:1.0.0
+    container_name: librarycrud-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
 
 volumes:
   db_data:
